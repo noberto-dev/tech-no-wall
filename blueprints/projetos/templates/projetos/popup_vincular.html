@@ -1,0 +1,8 @@
+{% extends "partials/popup.html" %}
+{% block acao %}{{ url_for('projetos.vincular') }}{% endblock %}
+{% block campos %}
+  <input class="campo" type="text" name="nome" maxlength="120" placeholder="Nome do projeto existente" aria-label="Nome do projeto" required autofocus>
+  <input class="campo" type="text" name="funcao" maxlength="60" placeholder="Sua função" aria-label="Sua função">
+  <button class="botao botao-largo" type="submit">Vincular projeto</button>
+  <p class="popup-texto"><a class="link" href="{{ url_for('projetos.novo') }}">ou criar um projeto novo</a></p>
+{% endblock %}

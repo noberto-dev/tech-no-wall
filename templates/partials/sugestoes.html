@@ -1,0 +1,11 @@
+{# Sugestões de preenchimento (datalist do HTML): aparecem ao digitar, sem JavaScript. #}
+{% macro listas(pessoas) %}
+<datalist id="sugestao-emails">
+  {% for pessoa in pessoas %}<option value="{{ pessoa.email }}">{{ pessoa.nome }}</option>
+  {% endfor %}
+</datalist>
+<datalist id="sugestao-nomes">
+  {% for pessoa in pessoas %}<option value="{{ pessoa.nome }}">{{ pessoa.email }}</option>
+  {% endfor %}
+</datalist>
+{% endmacro %}

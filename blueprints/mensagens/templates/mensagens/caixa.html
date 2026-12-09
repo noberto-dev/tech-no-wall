@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% import "partials/pessoas.html" as pessoas %}
+{% block titulo %}Mensagens{% endblock %}
+
+{% block conteudo %}
+<section class="container">
+  <div class="caixa-coluna">
+    <div class="caixa-topo">
+      <a class="voltar-redondo" href="{{ url_for('usuarios.perfil') }}" aria-label="Voltar ao perfil" title="Voltar ao perfil">←</a>
+      <a class="botao" href="{{ url_for('mensagens.caixa', popup='enviar') }}">Enviar mensagem {{ icone("mais") }}</a>
+    </div>
+
+    <div class="lista-mensagens rolagem">
+      {% for m in mensagens %}
+      <article class="mensagem-item">
+        <header>
+          <h2>{{ m.assunto }}{% if m.id in ids_novas %} <span class="etiqueta nova">nova</span>{% endif %}</h2>
+          <time>{{ m.enviada_em.strftime("%d/%m/%Y %H:%M") }}</time>
+        </header>
+        <div class="mensagem-cartao">
+          <div class="mensagem-texto rolagem">{{ m.conteudo }}</div>
+          <div class="mensagem-remetente">
+            <a class="remetente" href="{{ url_for('usuarios.ver', usuario_id=m.remetente.id) }}">
+              <strong>{{ m.remetente.nome }}</strong>{{ pessoas.foto(m.remetente) }}
+            </a>
+            <a class="responder" title="Responder" aria-label="Responder"
+               href="{{ url_for('mensagens.caixa', popup='enviar', para=m.remetente.email, assunto=(m.assunto if m.assunto.startswith('Re: ') else 'Re: ' ~ m.assunto)[:100]) }}">{{ icone("responder") }}</a>
+          </div>
+        </div>
+      </article>
+      {% else %}
+      <p class="vazio">Nenhuma mensagem recebida ainda.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block popups %}{% if popup %}{% include "mensagens/popup_mensagem.html" %}{% endif %}{% endblock %}

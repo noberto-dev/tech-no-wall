@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% import "projetos/macros.html" as projeto_ui %}
+{% block titulo %}Projetos{% endblock %}
+
+{% block conteudo %}
+<section class="container pagina">
+  <form class="barra" method="get" action="{{ url_for('projetos.lista') }}" role="search">
+    <div class="pesquisa">
+      <input type="search" name="q" value="{{ busca }}" placeholder="Pesquisar algo" aria-label="Pesquisar projetos">
+      <button class="botao pequeno" type="submit">Pesquisar</button>
+    </div>
+    <select class="filtro" name="categoria" aria-label="Filtrar por categoria">
+      <option value="">Todas as categorias</option>
+      {% for item in categorias %}
+      <option value="{{ item }}" {{ "selected" if item.casefold() == categoria.casefold() }}>{{ item }}</option>
+      {% endfor %}
+    </select>
+    <button class="botao filtrar" type="submit">Filtrar</button>
+  </form>
+
+  <div class="resumo" aria-label="Resumo dos dados">
+    <div class="numero"><strong>{{ resumo.projetos }}</strong><span>projeto(s)</span></div>
+    <div class="numero"><strong>{{ resumo.pessoas }}</strong><span>pessoa(s) participando</span></div>
+    <div class="por-categoria">
+      <span class="rotulo">Projetos por categoria</span>
+      <div>
+        {% for nome, quantidade in resumo.por_categoria %}
+        <a class="etiqueta {{ 'ativa' if nome.casefold() == categoria.casefold() }}" href="{{ url_for('projetos.lista', categoria=nome) }}">{{ nome }} <strong>{{ quantidade }}</strong></a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <a class="botao enviar-projeto" href="{{ url_for('projetos.novo') }}">Enviar Projeto</a>
+
+  {% if busca or categoria %}
+  <p class="resultado">{{ projetos|length }} resultado(s){% if busca %} para "{{ busca }}"{% endif %}{% if categoria %} em <strong>{{ categoria }}</strong>{% endif %}.
+    <a class="link" href="{{ url_for('projetos.lista') }}">limpar</a></p>
+  {% endif %}
+
+  <div class="grade">
+    {% for projeto in projetos %}
+    <a class="item-projeto" href="{{ url_for('projetos.detalhe', projeto_id=projeto.id) }}">
+      <div class="cartao-projeto">
+        <p>{{ projeto.descricao | truncate(120) }}</p>
+        {{ projeto_ui.capa(projeto.imagem, "capa") }}
+      </div>
+      <h2>{{ projeto.nome }}</h2>
+      <span class="etiqueta">{{ projeto.categoria }}</span>
+      <span class="participantes">{{ projeto.participacoes | length }} participante(s)</span>
+    </a>
+    {% else %}
+    <p class="vazio">{{ "Nada encontrado." if busca or categoria else "Nenhum projeto publicado ainda." }}</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

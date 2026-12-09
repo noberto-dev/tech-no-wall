@@ -1,0 +1,16 @@
+{# Layout comum de login, cadastro e recuperação de senha. #}
+{% extends "base.html" %}
+
+{% block topo %}
+<a class="botao voltar" href="{% block voltar %}{{ url_for('main.home') }}{% endblock %}">return</a>
+{% endblock %}
+
+{% block conteudo %}
+<section class="auth">
+  <h1>{{ self.titulo() }}</h1>
+  <form class="cartao-form {% block classe_form %}{% endblock %}" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    {% block campos %}{% endblock %}
+  </form>
+</section>
+{% endblock %}

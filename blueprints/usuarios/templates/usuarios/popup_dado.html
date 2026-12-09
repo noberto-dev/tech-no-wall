@@ -1,0 +1,14 @@
+{% extends "partials/popup.html" %}
+{% set tipo, novo, confirmar, botao = {
+  "nome": ("text", "Novo nome", "Confirmar Nome", "Trocar nome"),
+  "numero": ("tel", "Novo número", "Confirmar Número", "Atualizar Número"),
+  "email": ("email", "Novo email", "Confirmar email", "Trocar email"),
+}[popup] %}
+{% block acao %}{{ url_for('usuarios.trocar_dado', dado=popup) }}{% endblock %}
+{% block campos %}
+  {% for nome_campo, texto in [("valor", novo), ("confirmacao", confirmar)] %}
+  <input class="campo" type="{{ tipo }}" name="{{ nome_campo }}" placeholder="{{ texto }}" aria-label="{{ texto }}" required
+    {% if popup == "numero" %}pattern="\(?[1-9][0-9]\)? ?(9[0-9]{4}|[2-5][0-9]{3})-?[0-9]{4}" title="DDD e número, como (84) 99999-9999"{% endif %}>
+  {% endfor %}
+  <button class="botao botao-largo" type="submit">{{ botao }}</button>
+{% endblock %}

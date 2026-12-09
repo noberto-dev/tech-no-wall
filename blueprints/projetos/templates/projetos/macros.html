@@ -1,0 +1,9 @@
+{% macro capa(imagem, classe) -%}
+<div class="{{ classe }}">
+  {% if imagem %}
+  <img src="{{ url_for('static', filename='uploads/' ~ imagem) }}" alt="Imagem do projeto">
+  {% else %}
+  Some Image
+  {% endif %}
+</div>
+{%- endmacro %}

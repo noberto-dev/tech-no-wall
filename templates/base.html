@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block titulo %}Início{% endblock %} | TechNoWall</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{{ 'com-popup' if popup }}">
+  {% block topo %}{% include "partials/header.html" %}{% endblock %}
+
+  <main class="conteudo">
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  {% include "partials/footer.html" %}
+
+  {% block popups %}{% endblock %}
+
+  {% for mensagem in get_flashed_messages() %}
+    <div class="aviso" role="status">{{ mensagem }}</div>
+  {% endfor %}
+</body>
+</html>

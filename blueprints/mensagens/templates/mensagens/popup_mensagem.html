@@ -1,0 +1,11 @@
+{% extends "partials/popup.html" %}
+{% import "partials/sugestoes.html" as sugestao %}
+{% block acao %}{{ url_for('mensagens.enviar') }}{% endblock %}
+{% block campos %}
+  <input type="hidden" name="origem" value="{{ origem }}">
+  <input class="campo" type="email" name="email" list="sugestao-emails" autocomplete="off" value="{{ para }}" placeholder="Para (email)" aria-label="Destinatário" required {{ "" if para else "autofocus" }}>
+  <input class="campo" type="text" name="assunto" maxlength="100" value="{{ assunto }}" placeholder="Assunto (opcional)" aria-label="Assunto">
+  <textarea class="campo" name="conteudo" rows="4" placeholder="Mensagem" aria-label="Mensagem" required {{ "autofocus" if para }}>{{ texto }}</textarea>
+  <button class="botao botao-largo" type="submit">Enviar mensagem</button>
+  {{ sugestao.listas(sugestoes) }}
+{% endblock %}

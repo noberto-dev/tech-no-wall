@@ -1,0 +1,23 @@
+{% extends "usuarios/base_auth.html" %}
+{% block titulo %}Cadastro{% endblock %}
+{% block classe_form %}compacto{% endblock %}
+{% block campos %}
+  <input class="campo" type="text" name="nome" value="{{ request.form.nome }}" placeholder="nome" aria-label="nome" required>
+  <input class="campo" type="email" name="email" value="{{ request.form.email }}" placeholder="email" aria-label="email" required>
+  <input class="campo" type="password" name="senha" minlength="6" placeholder="senha (mínimo 6 caracteres)" aria-label="senha" required>
+  <input class="campo" type="tel" name="telefone" value="{{ request.form.telefone }}"
+         placeholder="numero de telefone: (84) 99999-9999" aria-label="numero de telefone" required
+         pattern="\(?[1-9][0-9]\)? ?(9[0-9]{4}|[2-5][0-9]{3})-?[0-9]{4}" title="DDD e número, como (84) 99999-9999">
+  <label class="campo rotulado">
+    <span>data de nascimento</span>
+    <input type="date" name="nascimento" value="{{ request.form.nascimento }}" max="{{ hoje }}" required>
+  </label>
+  <select class="campo" name="curso" aria-label="curso" required>
+    <option value="" disabled {{ "selected" if not request.form.curso }}>selecione o curso</option>
+    {% for curso in cursos %}
+    <option value="{{ curso.id }}" {{ "selected" if request.form.curso == curso.id|string }}>{{ curso.nome }}</option>
+    {% endfor %}
+  </select>
+  <button class="botao botao-largo" type="submit">criar conta</button>
+  <p>Já tem uma conta? <a class="link forte" href="{{ url_for('usuarios.entrar') }}">entrar</a></p>
+{% endblock %}

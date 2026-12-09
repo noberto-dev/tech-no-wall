@@ -1,0 +1,81 @@
+{# Criar e editar projeto. Sem JavaScript: "Vincular" envia o formulário e a página volta com mais um campo. #}
+{% extends "base.html" %}
+{% import "partials/pessoas.html" as pessoas %}
+{% import "projetos/macros.html" as projeto_ui %}
+{% import "partials/sugestoes.html" as sugestao %}
+{% block titulo %}{{ "Editar projeto" if projeto else "Novo projeto" }}{% endblock %}
+
+{% block conteudo %}
+<section class="container pagina-projeto">
+  <form class="painel rolagem" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    {# Primeiro botão do formulário: é o que a tecla Enter aciona. #}
+    <button class="oculto" type="submit" name="acao" value="vincular" formnovalidate formaction="#vincular" tabindex="-1" aria-hidden="true"></button>
+
+    <div class="painel-principal">
+      <div class="tres-colunas">
+        <input class="campo" type="text" name="nome" value="{{ dados.nome }}" maxlength="120" placeholder="nome do projeto" aria-label="nome do projeto" required>
+        <select class="campo" name="categoria" aria-label="categoria" required>
+          <option value="" disabled {{ "selected" if not dados.categoria and not outro_escolhido }}>categoria</option>
+          {% for categoria in categorias %}
+          <option value="{{ categoria }}" {{ "selected" if categoria == dados.categoria and not outro_escolhido }}>{{ categoria }}</option>
+          {% endfor %}
+          <option value="{{ outro }}" {{ "selected" if outro_escolhido }}>Outro…</option>
+        </select>
+        <label class="campo rotulado">
+          <span>Data de criação</span>
+          <input type="date" name="data_criacao" value="{{ dados.data_criacao }}" max="{{ hoje }}" required>
+        </label>
+      </div>
+      {# Aparece só quando "Outro" está selecionado (regra :has no CSS, sem JavaScript) #}
+      <input class="campo campo-outra" type="text" name="categoria_outra" value="{{ categoria_outra }}" maxlength="60" placeholder="digite a categoria do projeto" aria-label="categoria do projeto">
+      <input class="campo" type="url" name="link_repositorio" value="{{ dados.link_repositorio }}" maxlength="255" placeholder="link do repositório" aria-label="link do repositório">
+      <textarea class="campo texto-projeto" name="descricao" placeholder="Descrição" aria-label="Descrição" required>{{ dados.descricao }}</textarea>
+
+      <div class="quadro-pessoas" id="vincular">
+        <h2>vincular pessoas</h2>
+        <div class="linhas">
+          <div class="linha-pessoa">
+            {{ pessoas.foto(dono) }}
+            <span class="pilula">{{ dono.nome }}</span>
+            <span class="pilula">{{ dono.email }}</span>
+            <input class="pilula" type="text" name="minha_funcao" value="{{ minha_funcao }}" maxlength="60" aria-label="sua função">
+            <span class="fim voce">você</span>
+          </div>
+
+          {% for pessoa, funcao in equipe %}
+          <div class="linha-pessoa">
+            {{ pessoas.foto(pessoa) }}
+            <span class="pilula">{{ pessoa.nome }}</span>
+            <span class="pilula">{{ pessoa.email }}</span>
+            <input class="pilula" type="text" name="participante_funcao" value="{{ funcao }}" maxlength="60" aria-label="função de {{ pessoa.nome }}">
+            <input type="hidden" name="participante_id" value="{{ pessoa.id }}">
+            <button class="botao pequeno claro fim" type="submit" name="remover" value="{{ pessoa.id }}" formnovalidate formaction="#vincular">Remover {{ icone("fechar") }}</button>
+          </div>
+          {% endfor %}
+
+          <div class="linha-pessoa">
+            {{ icone("avatar") }}
+            <input class="pilula" type="text" name="novo_nome" list="sugestao-nomes" autocomplete="off" value="{{ nova.nome }}" placeholder="nome do perfil" aria-label="nome do perfil">
+            <input class="pilula" type="text" inputmode="email" name="novo_email" list="sugestao-emails" autocomplete="off" value="{{ nova.email }}" placeholder="email" aria-label="email">
+            <input class="pilula" type="text" name="nova_funcao" value="{{ nova.funcao }}" maxlength="60" placeholder="função" aria-label="função">
+            <button class="botao pequeno fim" type="submit" name="acao" value="vincular" formnovalidate formaction="#vincular">Vincular {{ icone("mais") }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="painel-lateral">
+      <div>
+        <div class="moldura">
+          {{ projeto_ui.capa(imagem, "capa-projeto") }}
+          <label class="selo" for="imagem" title="Escolher imagem">{{ icone("mais") }}</label>
+        </div>
+        <input class="arquivo" id="imagem" type="file" name="imagem" accept="image/*" aria-label="Imagem do projeto">
+      </div>
+      <button class="botao" type="submit" name="acao" value="salvar">{{ "Salvar Projeto" if projeto else "Criar Projeto" }}</button>
+    </div>
+    {{ sugestao.listas(sugestoes) }}
+  </form>
+</section>
+{% endblock %}

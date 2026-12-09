@@ -1,0 +1,10 @@
+{% extends "partials/popup.html" %}
+{% block acao %}{{ url_for('cursos.definir') }}{% endblock %}
+{% block campos %}
+  <select class="campo" name="curso" aria-label="Curso" required>
+    {% for curso in cursos %}
+    <option value="{{ curso.id }}" {{ "selected" if usuario.curso and curso.id == usuario.curso.id }}>{{ curso.nome }}</option>
+    {% endfor %}
+  </select>
+  <button class="botao botao-largo" type="submit">Trocar curso</button>
+{% endblock %}

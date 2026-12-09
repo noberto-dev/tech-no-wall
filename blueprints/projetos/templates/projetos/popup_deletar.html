@@ -1,0 +1,7 @@
+{% extends "partials/popup.html" %}
+{% block acao %}{{ url_for('projetos.deletar', projeto_id=projeto_alvo.id) }}{% endblock %}
+{% block campos %}
+  <p class="popup-texto">Deletar <strong>{{ projeto_alvo.nome }}</strong> para todos os participantes?</p>
+  <button class="botao botao-largo" type="submit">Deletar</button>
+  <a class="botao botao-largo claro" href="{{ fechar }}">Cancelar</a>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "partials/popup.html" %}
+{% block acao %}{{ url_for('usuarios.descricao') }}{% endblock %}
+{% block campos %}
+  <textarea class="campo" name="descricao" rows="6" placeholder="Nova descrição" aria-label="Descrição" autofocus>{{ usuario.descricao or '' }}</textarea>
+  <button class="botao botao-largo" type="submit">Salvar descrição</button>
+{% endblock %}

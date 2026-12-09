@@ -1,0 +1,9 @@
+{% extends "usuarios/base_auth.html" %}
+{% block titulo %}Entrar{% endblock %}
+{% block campos %}
+  <input class="campo" type="email" name="email" value="{{ request.form.email }}" placeholder="email" aria-label="email" required>
+  <input class="campo" type="password" name="senha" placeholder="senha" aria-label="senha" required>
+  <button class="botao botao-largo" type="submit">entrar</button>
+  <p>Não tem uma conta? <a class="link forte" href="{{ url_for('usuarios.cadastro') }}">cadastre-se</a></p>
+  <p><a class="link" href="{{ url_for('usuarios.esqueci_senha') }}">Esqueci Minha senha</a></p>
+{% endblock %}

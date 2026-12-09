@@ -1,0 +1,7 @@
+{% extends "partials/popup.html" %}
+{% block acao %}{{ url_for('usuarios.foto') }}{% endblock %}
+{% block atributos %}enctype="multipart/form-data"{% endblock %}
+{% block campos %}
+  <input class="campo" type="file" name="foto" accept="image/*" aria-label="Nova foto" required>
+  <button class="botao botao-largo" type="submit">Trocar foto</button>
+{% endblock %}

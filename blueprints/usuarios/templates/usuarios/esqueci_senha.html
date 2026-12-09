@@ -1,0 +1,8 @@
+{% extends "usuarios/base_auth.html" %}
+{% block titulo %}Recuperar senha{% endblock %}
+{% block voltar %}{{ url_for('usuarios.entrar') }}{% endblock %}
+{% block campos %}
+  <input class="campo" type="email" name="email" placeholder="email" aria-label="email" required>
+  <button class="botao botao-largo" type="submit">enviar link</button>
+  <p>Lembrou? <a class="link forte" href="{{ url_for('usuarios.entrar') }}">entrar</a></p>
+{% endblock %}

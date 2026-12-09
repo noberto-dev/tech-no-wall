@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% import "partials/pessoas.html" as pessoas %}
+{% import "projetos/macros.html" as projeto_ui %}
+{% block titulo %}{{ projeto.nome }}{% endblock %}
+
+{% block conteudo %}
+<section class="container pagina-projeto">
+  <div class="painel rolagem">
+    <div class="painel-principal">
+      <div class="tres-colunas">
+        <div class="campo rotulado"><span>nome do projeto</span><strong>{{ projeto.nome }}</strong></div>
+        <div class="campo rotulado"><span>categoria</span><strong>{{ projeto.categoria }}</strong></div>
+        <div class="campo rotulado"><span>Data de criação</span><strong>{{ projeto.data_criacao.strftime("%d/%m/%Y") }}</strong></div>
+      </div>
+      <div class="campo rotulado">
+        <span>link do repositório</span>
+        {% if projeto.link_repositorio %}
+        <a class="link" href="{{ projeto.link_repositorio }}" target="_blank" rel="noopener noreferrer">{{ projeto.link_repositorio }}</a>
+        {% else %}
+        <strong>Não informado</strong>
+        {% endif %}
+      </div>
+      <div class="campo texto-projeto">{{ projeto.descricao }}</div>
+
+      <div class="quadro-pessoas">
+        <h2>Participantes</h2>
+        <div class="linhas rolagem">
+          {% for participacao in projeto.participacoes %}
+          <div class="linha-pessoa">
+            {{ pessoas.foto(participacao.usuario) }}
+            <span class="pilula">{{ participacao.usuario.nome }}</span>
+            <span class="pilula">{{ participacao.funcao }}</span>
+            <a class="botao pequeno fim" href="{{ url_for('usuarios.ver', usuario_id=participacao.usuario.id) }}">Ver perfil</a>
+          </div>
+          {% else %}
+          <p class="vazio">Nenhum participante.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="painel-lateral">
+      {{ projeto_ui.capa(projeto.imagem, "capa-projeto") }}
+    </div>
+  </div>
+</section>
+{% endblock %}

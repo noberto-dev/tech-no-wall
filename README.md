@@ -1,2 +1,0 @@
-# tech-no-wall 
-

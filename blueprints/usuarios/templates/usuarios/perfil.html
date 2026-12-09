@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% import "partials/pessoas.html" as pessoas %}
+{% import "projetos/macros.html" as projeto_ui %}
+{% block titulo %}Perfil{% endblock %}
+
+{% macro editar(nome_popup, rotulo) %}
+  {% if meu %}
+  <a class="editar" href="{{ url_for('usuarios.perfil', popup=nome_popup) }}" aria-label="{{ rotulo }}">{{ icone("editar") }}</a>
+  {% endif %}
+{% endmacro %}
+
+{% block conteudo %}
+<section class="container perfil">
+  <div class="perfil-principal">
+    <div class="identidade">
+      {# No seu perfil: abre as mensagens e mostra quantas são novas (+ se não há nenhuma). No de outra pessoa: enviar mensagem. #}
+      <a class="mensagem" aria-label="{{ 'Ver mensagens' if meu else 'Enviar mensagem' }}"
+         href="{{ url_for('mensagens.caixa') if meu else url_for('usuarios.ver', usuario_id=usuario.id, popup='mensagem') }}">
+        {{ icone("mensagem") }}
+        {% if meu and novas %}
+        <span class="selo contagem" title="{{ novas }} mensagem(ns) nova(s)">{{ novas if novas < 10 else "9+" }}</span>
+        {% else %}
+        <span class="selo">{{ icone("mais") }}</span>
+        {% endif %}
+      </a>
+      <div class="foto">
+        {{ pessoas.foto(usuario) }}
+        {% if meu %}
+        <a class="selo" href="{{ url_for('usuarios.perfil', popup='foto') }}" aria-label="Trocar foto">{{ icone("mais") }}</a>
+        {% endif %}
+      </div>
+      <span class="dado"><strong class="rotulo">Nome</strong>{{ usuario.nome }}{{ editar("nome", "Editar nome") }}</span>
+      <span class="dado"><strong class="rotulo">Idade</strong>{{ usuario.idade }} anos</span>
+      <span class="dado"><strong class="rotulo">Curso</strong>{{ usuario.curso.nome if usuario.curso else "Não informado" }}{{ editar("curso", "Editar curso") }}</span>
+      <span class="dado"><strong class="rotulo">Email</strong>{{ usuario.email }}{{ editar("email", "Editar email") }}</span>
+    </div>
+
+    <div class="caixa descricao">
+      {{ editar("descricao", "Editar descrição") }}
+      <strong class="rotulo">Descrição</strong>
+      <p>{{ usuario.descricao or "Sem descrição ainda." }}</p>
+    </div>
+
+    <h2 class="subtitulo rotulo">{{ "Meus projetos" if meu else "Projetos" }}</h2>
+    <div class="caixa meus-projetos">
+      <div class="lista-projetos rolagem">
+        {% for projeto in usuario.projetos %}
+        <article class="projeto">
+          <div class="projeto-corpo">
+            <div>
+              <h3>{{ projeto.nome }}</h3>
+              <p>{{ projeto.descricao | truncate(180) }}</p>
+            </div>
+            {{ projeto_ui.capa(projeto.imagem, "miniatura") }}
+          </div>
+          <div class="acoes">
+            <a class="botao pequeno" href="{{ url_for('projetos.detalhe', projeto_id=projeto.id) }}">Detalhar {{ icone("ver") }}</a>
+            {% if meu and projeto.dono_id == usuario.id %}
+            <span class="acoes-direita">
+              <a class="botao pequeno" href="{{ url_for('projetos.editar', projeto_id=projeto.id) }}">Editar {{ icone("editar") }}</a>
+              <a class="botao pequeno perigo" href="{{ url_for('usuarios.perfil', popup='deletar', projeto=projeto.id) }}">Deletar {{ icone("fechar") }}</a>
+            </span>
+            {% endif %}
+          </div>
+        </article>
+        {% else %}
+        <p class="vazio">Nenhum projeto vinculado ainda.</p>
+        {% endfor %}
+      </div>
+      {% if meu %}
+      <a class="botao vincular" href="{{ url_for('usuarios.perfil', popup='vincular') }}">{{ icone("mais") }} Vincular</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <aside class="perfil-lateral">
+    <p class="telefone dado"><strong class="rotulo">Telefone</strong>{{ usuario.telefone }}{{ editar("numero", "Editar número") }}</p>
+    {% if not meu %}
+    <form method="post" action="{{ url_for('usuarios.afiliar', usuario_id=usuario.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="botao pequeno" type="submit">{{ "Remover colaborador" if afiliado else "Adicionar colaborador" }}</button>
+    </form>
+    {% endif %}
+    <h2 class="subtitulo rotulo">Colaboradores afiliados</h2>
+    {{ pessoas.lista(usuario.colaboradores, "Nenhum colaborador ainda.", "rolagem", cabecalho=True) }}
+  </aside>
+</section>
+{% endblock %}
+
+{% block popups %}{% if popup %}{% include popup_html %}{% endif %}{% endblock %}

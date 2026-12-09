@@ -1,0 +1,49 @@
+import secrets
+
+from flask import Flask, session, url_for
+from markupsafe import Markup # Para estilizar os ícones da do site
+
+from blueprints.cursos import cursos_bp
+from blueprints.main import main_bp
+from blueprints.mensagens import mensagens_bp
+from blueprints.projetos import projetos_bp
+from blueprints.usuarios import usuarios_bp
+
+
+def csrf_token():
+    
+    if "csrf" not in session:
+        session["csrf"] = secrets.token_hex(16)
+    return session["csrf"]
+
+
+def icone(nome):
+    
+    return Markup('<img class="icone icone-{}" src="{}" alt="" aria-hidden="true">').format(nome, url_for("static", filename=f"img/{nome}.png"))
+
+
+def create_app():
+    app = Flask(__name__)
+    
+    app.secret_key = "dev-technowall"
+
+    app.register_blueprint(main_bp)
+    app.register_blueprint(usuarios_bp)
+    app.register_blueprint(projetos_bp)
+    app.register_blueprint(cursos_bp)
+    app.register_blueprint(mensagens_bp)
+
+    app.jinja_env.globals["csrf_token"] = csrf_token
+    app.jinja_env.globals["icone"] = icone
+
+    @app.context_processor
+    def estado_da_navegacao():
+        return {"logado": bool(session.get("logado"))}
+
+    return app
+
+
+app = create_app()
+
+if __name__ == "__main__":
+    app.run(debug=True)

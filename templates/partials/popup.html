@@ -1,0 +1,14 @@
+
+
+{% set fechar = fechar_url if fechar_url is defined else (url_for('usuarios.perfil') if meu else url_for('usuarios.ver', usuario_id=usuario.id)) %}
+
+<div class="fundo-popup">
+  <a class="fundo-clique" href="{{ fechar }}" tabindex="-1" aria-hidden="true"></a>
+  <div class="popup" role="dialog" aria-modal="true">
+    <a class="popup-fechar" href="{{ fechar }}" aria-label="Fechar">{{ icone("fechar") }}</a>
+    <form class="popup-form" method="post" action="{% block acao %}{% endblock %}" {% block atributos %}{% endblock %}>
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      {% block campos %}{% endblock %}
+    </form>
+  </div>
+</div>

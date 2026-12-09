@@ -1,0 +1,25 @@
+
+{% macro foto(usuario) -%}
+  {% if usuario.foto %}
+    <img class="icone-avatar" src="{{ url_for('static', filename='uploads/' ~ usuario.foto) }}" alt="">
+  {% else %}
+    {{ icone("avatar") }}
+  {% endif %}
+{%- endmacro %}
+
+{% macro lista(pessoas, vazio, classe="", cabecalho=False) %}
+{% if cabecalho and pessoas %}
+<div class="colaboradores cabecalho"><span></span><strong class="rotulo">Nome</strong><strong class="rotulo">Curso</strong></div>
+{% endif %}
+<ul class="colaboradores {{ classe }}">
+  {% for pessoa in pessoas %}
+  <li>
+    <a href="{{ url_for('usuarios.ver', usuario_id=pessoa.id) }}">
+      {{ foto(pessoa) }}<span>{{ pessoa.nome }}</span><span>{{ pessoa.curso.nome if pessoa.curso else "Curso" }}</span>
+    </a>
+  </li>
+  {% else %}
+  <li class="vazio">{{ vazio }}</li>
+  {% endfor %}
+</ul>
+{% endmacro %}
