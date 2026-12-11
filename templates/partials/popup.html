@@ -1,5 +1,5 @@
-
-
+{# Base de todos os popups. Cada popup usa extends e preenche os blocos. #}
+{# fechar_url vem das páginas fora do perfil (ex.: caixa de mensagens) #}
 {% set fechar = fechar_url if fechar_url is defined else (url_for('usuarios.perfil') if meu else url_for('usuarios.ver', usuario_id=usuario.id)) %}
 
 <div class="fundo-popup">
