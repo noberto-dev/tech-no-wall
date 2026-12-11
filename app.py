@@ -1,7 +1,7 @@
 import secrets
 
 from flask import Flask, session, url_for
-from markupsafe import Markup # Para estilizar os ícones da do site
+from markupsafe import Markup
 
 from blueprints.cursos import cursos_bp
 from blueprints.main import main_bp
@@ -11,20 +11,21 @@ from blueprints.usuarios import usuarios_bp
 
 
 def csrf_token():
-    
+    """Token que impede que outro site envie formulários em nome do usuário."""
     if "csrf" not in session:
         session["csrf"] = secrets.token_hex(16)
     return session["csrf"]
 
 
 def icone(nome):
-    
-    return Markup('<img class="icone icone-{}" src="{}" alt="" aria-hidden="true">').format(nome, url_for("static", filename=f"img/{nome}.png"))
+    """Ícone de static/img/<nome>.png. Nos templates: {{ icone("mais") }}"""
+    return Markup('<img class="icone icone-{}" src="{}" alt="" aria-hidden="true">').format(
+        nome, url_for("static", filename=f"img/{nome}.png"))
 
 
 def create_app():
     app = Flask(__name__)
-    
+    # Chave apenas para desenvolvimento. Trocar antes de publicar.
     app.secret_key = "dev-technowall"
 
     app.register_blueprint(main_bp)
@@ -38,6 +39,7 @@ def create_app():
 
     @app.context_processor
     def estado_da_navegacao():
+        # Provisório: sem banco ainda, "logado" só marca que a tela de login foi enviada.
         return {"logado": bool(session.get("logado"))}
 
     return app
