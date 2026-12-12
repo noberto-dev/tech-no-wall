@@ -1,4 +1,3 @@
-# Dados fictícios pois não há lógica, Houve uso de inteligência artificial para gerar esses exemplos
 from datetime import date, datetime
 from types import SimpleNamespace as Obj
 

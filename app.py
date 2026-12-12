@@ -25,7 +25,7 @@ def icone(nome):
 
 def create_app():
     app = Flask(__name__)
-    # Chave apenas para desenvolvimento. Trocar antes de publicar.
+   
     app.secret_key = "dev-technowall"
 
     app.register_blueprint(main_bp)
@@ -39,7 +39,7 @@ def create_app():
 
     @app.context_processor
     def estado_da_navegacao():
-        # Provisório: sem banco ainda, "logado" só marca que a tela de login foi enviada.
+        
         return {"logado": bool(session.get("logado"))}
 
     return app

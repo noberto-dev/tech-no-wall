@@ -2,7 +2,7 @@ from datetime import date, datetime
 from typing import Optional
 
 from sqlalchemy import ForeignKey, String, Text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
 
@@ -31,3 +31,7 @@ class Projeto(Base):
     imagem: Mapped[Optional[str]] = mapped_column(String(255))
     dono_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"))
     criado_em: Mapped[datetime] = mapped_column(default=datetime.now)  
+
+    participacoes: Mapped[list["Participacao"]] = relationship(
+        back_populates="projeto", cascade="all, delete-orphan"
+    )

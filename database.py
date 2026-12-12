@@ -10,7 +10,7 @@ engine = create_engine(f"sqlite:///{CAMINHO_BANCO}")
 
 @event.listens_for(engine, "connect")
 def ativar_chaves_estrangeiras(conexao, _registro):
-    
+    """O SQLite ignora FOREIGN KEY por padrão. Com isso, o banco recusa vínculos inexistentes."""
     cursor = conexao.cursor()
     cursor.execute("PRAGMA foreign_keys=ON")
     cursor.close()

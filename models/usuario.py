@@ -29,11 +29,18 @@ class Usuario(Base):
     curso_id: Mapped[int] = mapped_column(ForeignKey("cursos.id"))
 
     curso: Mapped["Curso"] = relationship(back_populates="usuarios")
+    participacoes: Mapped[list["Participacao"]] = relationship(
+        back_populates="usuario", cascade="all, delete-orphan"
+    )
     colaboradores: Mapped[list["Usuario"]] = relationship(
         secondary=afiliacoes,
         primaryjoin=lambda: Usuario.id == afiliacoes.c.usuario_id,
         secondaryjoin=lambda: Usuario.id == afiliacoes.c.colaborador_id,
     )
+
+    @property
+    def projetos(self):
+        return [participacao.projeto for participacao in self.participacoes]
 
     @property
     def idade(self):
