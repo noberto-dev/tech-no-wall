@@ -6,7 +6,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
 
-
+# Opções da lista de categoria. Quem escolher "Outro" digita a própria,
+# e ela passa a aparecer na lista para os próximos projetos.
 CATEGORIAS_PADRAO = [
     "Aplicativo mobile",
     "Design e moda",
@@ -30,7 +31,7 @@ class Projeto(Base):
     descricao: Mapped[str] = mapped_column(Text)
     imagem: Mapped[Optional[str]] = mapped_column(String(255))
     dono_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"))
-    criado_em: Mapped[datetime] = mapped_column(default=datetime.now)  
+    criado_em: Mapped[datetime] = mapped_column(default=datetime.now)  # para ordenar
 
     participacoes: Mapped[list["Participacao"]] = relationship(
         back_populates="projeto", cascade="all, delete-orphan"

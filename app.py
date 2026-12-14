@@ -3,11 +3,13 @@ import secrets
 from flask import Flask, session, url_for
 from markupsafe import Markup
 
+import models  # noqa: F401  (registra as tabelas)
 from blueprints.cursos import cursos_bp
 from blueprints.main import main_bp
 from blueprints.mensagens import mensagens_bp
 from blueprints.projetos import projetos_bp
 from blueprints.usuarios import usuarios_bp
+from database import Base, engine
 
 
 def csrf_token():
@@ -27,6 +29,8 @@ def create_app():
     app = Flask(__name__)
    
     app.secret_key = "dev-technowall"
+
+    Base.metadata.create_all(engine)
 
     app.register_blueprint(main_bp)
     app.register_blueprint(usuarios_bp)

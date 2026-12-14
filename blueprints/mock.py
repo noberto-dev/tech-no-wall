@@ -1,3 +1,7 @@
+"""Dados de exemplo para navegar pelas telas antes de existir banco de dados.
+
+Provisório: some quando as rotas passarem a usar os services.
+"""
 from datetime import date, datetime
 from types import SimpleNamespace as Obj
 

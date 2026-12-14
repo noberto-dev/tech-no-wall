@@ -5,7 +5,7 @@ from flask import abort, redirect, render_template, request, url_for
 from blueprints import mock
 from blueprints.projetos import projetos_bp
 
-OUTRO = "__outro__"  
+OUTRO = "__outro__"  # valor da opção "Outro" na lista de categorias
 
 
 def _buscar(projeto_id):
@@ -47,7 +47,7 @@ def _formulario(projeto):
     )
 
 
-
+# ===== Criar e editar usam o mesmo formulário (provisório: só "salvar" sai da página) =====
 
 @projetos_bp.route("/novo", methods=["GET", "POST"])
 def novo():
@@ -64,6 +64,7 @@ def editar(projeto_id):
     return _formulario(projeto)
 
 
+# ===== Ações a partir do perfil (provisório: só voltam para o perfil) =====
 
 @projetos_bp.route("/vincular", methods=["POST"])
 def vincular():

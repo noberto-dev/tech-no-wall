@@ -6,7 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
 
-
+# "Colaboradores afiliados": um usuário ligado a outros usuários.
 afiliacoes = Table(
     "afiliacoes",
     Base.metadata,

@@ -17,7 +17,7 @@ def ativar_chaves_estrangeiras(conexao, _registro):
 
 
 Session = sessionmaker(bind=engine)
-db = scoped_session(Session)  
+db = scoped_session(Session)  # uma sessão por requisição
 
 
 class Base(DeclarativeBase):

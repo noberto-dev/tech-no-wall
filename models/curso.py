@@ -3,7 +3,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
 
-
+# Cursos citados na página do IFRN Campus Caicó
 CURSOS_PADRAO = [
     "Técnico em Informática para Internet",
     "Técnico em Eletrotécnica",
