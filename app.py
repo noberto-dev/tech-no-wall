@@ -9,7 +9,8 @@ from blueprints.main import main_bp
 from blueprints.mensagens import mensagens_bp
 from blueprints.projetos import projetos_bp
 from blueprints.usuarios import usuarios_bp
-from database import Base, engine
+from database import Base, db, engine
+from services import curso_service
 
 
 def csrf_token():
@@ -27,10 +28,12 @@ def icone(nome):
 
 def create_app():
     app = Flask(__name__)
-   
+    # Chave apenas para desenvolvimento. Trocar antes de publicar.
     app.secret_key = "dev-technowall"
 
     Base.metadata.create_all(engine)
+    curso_service.garantir_cursos()
+    db.remove()
 
     app.register_blueprint(main_bp)
     app.register_blueprint(usuarios_bp)
@@ -43,8 +46,12 @@ def create_app():
 
     @app.context_processor
     def estado_da_navegacao():
-        
+        # Provisório: sem banco ainda, "logado" só marca que a tela de login foi enviada.
         return {"logado": bool(session.get("logado"))}
+
+    @app.teardown_appcontext
+    def fechar_sessao(_erro=None):
+        db.remove()
 
     return app
 

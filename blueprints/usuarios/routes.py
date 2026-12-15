@@ -5,7 +5,7 @@ from flask import abort, redirect, render_template, request, session, url_for
 from blueprints import mock
 from blueprints.usuarios import usuarios_bp
 
-
+# Nome do popup na URL -> arquivo HTML (cada entidade guarda os seus)
 POPUPS = {
     "nome": "usuarios/popup_dado.html",
     "numero": "usuarios/popup_dado.html",
@@ -19,7 +19,7 @@ POPUPS = {
 }
 
 
-
+# ===== Autenticação (provisório: qualquer envio "entra" e vai para o perfil) =====
 
 @usuarios_bp.route("/entrar", methods=["GET", "POST"])
 def entrar():
@@ -49,12 +49,12 @@ def esqueci_senha():
     return render_template("usuarios/esqueci_senha.html")
 
 
-
+# ===== Páginas de perfil (provisório: sempre mostram os dados de exemplo) =====
 
 @usuarios_bp.route("/perfil")
 def perfil():
     popup = request.args.get("popup")
-    if popup == "mensagem": 
+    if popup == "mensagem":  # o envelope do próprio perfil abre a caixa de mensagens
         return redirect(url_for("mensagens.caixa"))
     if popup not in POPUPS:
         popup = None
@@ -78,7 +78,7 @@ def ver(usuario_id):
     )
 
 
-
+# ===== Edição do perfil (provisório: só volta para a página) =====
 
 @usuarios_bp.route("/perfil/trocar/<dado>", methods=["POST"])
 def trocar_dado(dado):
