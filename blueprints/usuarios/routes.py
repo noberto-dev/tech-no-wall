@@ -1,9 +1,14 @@
 from datetime import date
 
-from flask import abort, redirect, render_template, request, session, url_for
+from flask import abort, flash, redirect, render_template, request, session, url_for
 
 from blueprints import mock
 from blueprints.usuarios import usuarios_bp
+from blueprints.utils import campo
+from services import curso_service, usuario_service
+from services.validacao import email_valido, formatar_telefone, ler_nascimento
+
+TELEFONE_INVALIDO = "Número inválido. Use DDD e número, como (84) 99999-9999."
 
 # Nome do popup na URL -> arquivo HTML (cada entidade guarda os seus)
 POPUPS = {
@@ -19,22 +24,52 @@ POPUPS = {
 }
 
 
-# ===== Autenticação (provisório: qualquer envio "entra" e vai para o perfil) =====
+# ===== Autenticação =====
+
+def _iniciar_sessao(usuario):
+    session.clear()
+    session["usuario_id"] = usuario.id
+    return redirect(url_for("usuarios.perfil"))
+
 
 @usuarios_bp.route("/entrar", methods=["GET", "POST"])
 def entrar():
     if request.method == "POST":
-        session["logado"] = True
-        return redirect(url_for("usuarios.perfil"))
+        usuario = usuario_service.autenticar(campo("email"), request.form.get("senha", ""))
+        if usuario:
+            return _iniciar_sessao(usuario)
+        flash("Email ou senha incorretos.")
     return render_template("usuarios/login.html")
 
 
 @usuarios_bp.route("/cadastro", methods=["GET", "POST"])
 def cadastro():
     if request.method == "POST":
-        session["logado"] = True
-        return redirect(url_for("usuarios.perfil"))
-    return render_template("usuarios/cadastro.html", cursos=mock.CURSOS,
+        nome, email = campo("nome"), campo("email")
+        senha = request.form.get("senha", "")
+        telefone = formatar_telefone(campo("telefone"))
+        nascimento, erro_data = ler_nascimento(campo("nascimento"))
+        curso = curso_service.buscar(request.form.get("curso", type=int))
+
+        if not (nome and email):
+            flash("Preencha todos os campos.")
+        elif not email_valido(email):
+            flash("Informe um email válido, como nome@exemplo.com.")
+        elif len(senha) < 6:
+            flash("A senha precisa ter pelo menos 6 caracteres.")
+        elif telefone is None:
+            flash(TELEFONE_INVALIDO)
+        elif erro_data:
+            flash(erro_data)
+        elif curso is None:
+            flash("Selecione o seu curso.")
+        elif usuario_service.buscar_por_email(email):
+            flash("Esse email já está cadastrado.")
+        else:
+            return _iniciar_sessao(
+                usuario_service.criar(nome, email, senha, telefone, nascimento, curso)
+            )
+    return render_template("usuarios/cadastro.html", cursos=curso_service.listar(),
                            hoje=date.today().isoformat())
 
 
@@ -46,6 +81,8 @@ def sair():
 
 @usuarios_bp.route("/esqueci-senha", methods=["GET", "POST"])
 def esqueci_senha():
+    if request.method == "POST":
+        flash("A recuperação por email ainda não está disponível.")
     return render_template("usuarios/esqueci_senha.html")
 
 

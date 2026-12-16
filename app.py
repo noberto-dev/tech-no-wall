@@ -9,6 +9,7 @@ from blueprints.main import main_bp
 from blueprints.mensagens import mensagens_bp
 from blueprints.projetos import projetos_bp
 from blueprints.usuarios import usuarios_bp
+from blueprints.utils import usuario_logado
 from database import Base, db, engine
 from services import curso_service
 
@@ -54,8 +55,7 @@ def create_app():
 
     @app.context_processor
     def estado_da_navegacao():
-        # Provisório: sem banco ainda, "logado" só marca que a tela de login foi enviada.
-        return {"logado": bool(session.get("logado"))}
+        return {"logado": usuario_logado() is not None}
 
     @app.errorhandler(413)
     def arquivo_grande(_erro):
