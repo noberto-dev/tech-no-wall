@@ -2,10 +2,10 @@ from datetime import date
 
 from flask import abort, flash, redirect, render_template, request, session, url_for
 
-from blueprints import mock
 from blueprints.usuarios import usuarios_bp
-from blueprints.utils import campo
-from services import curso_service, usuario_service
+from blueprints.utils import (campo, login_obrigatorio, salvar_imagem, usuario_logado,
+                              voltar_ao_perfil)
+from services import curso_service, mensagem_service, projeto_service, usuario_service
 from services.validacao import email_valido, formatar_telefone, ler_nascimento
 
 TELEFONE_INVALIDO = "Número inválido. Use DDD e número, como (84) 99999-9999."
@@ -86,52 +86,113 @@ def esqueci_senha():
     return render_template("usuarios/esqueci_senha.html")
 
 
-# ===== Páginas de perfil (provisório: sempre mostram os dados de exemplo) =====
+# ===== Páginas de perfil =====
+
+def _sugestoes(popup):
+    """Emails que o campo "Para" do popup de mensagem sugere ao digitar."""
+    if popup != "mensagem":
+        return []
+    return usuario_service.listar(exceto=[usuario_logado()])
+
 
 @usuarios_bp.route("/perfil")
+@login_obrigatorio
 def perfil():
+    usuario = usuario_logado()
     popup = request.args.get("popup")
     if popup == "mensagem":  # o envelope do próprio perfil abre a caixa de mensagens
         return redirect(url_for("mensagens.caixa"))
     if popup not in POPUPS:
         popup = None
-    return render_template("usuarios/perfil.html", usuario=mock.ANA, meu=True, popup=popup,
-                           popup_html=POPUPS.get(popup), projeto_alvo=mock.PROJETOS[0],
-                           cursos=mock.CURSOS, novas=2)
+
+    projeto_alvo = None
+    if popup == "deletar":
+        projeto_alvo = projeto_service.buscar(request.args.get("projeto", type=int))
+        if projeto_alvo is None or projeto_alvo.dono_id != usuario.id:
+            abort(404)
+
+    return render_template("usuarios/perfil.html", usuario=usuario, meu=True, popup=popup,
+                           popup_html=POPUPS.get(popup), projeto_alvo=projeto_alvo,
+                           cursos=curso_service.listar() if popup == "curso" else [],
+                           novas=mensagem_service.contar_nao_lidas(usuario))
 
 
 @usuarios_bp.route("/usuarios/<int:usuario_id>")
+@login_obrigatorio
 def ver(usuario_id):
-    usuario = next((u for u in mock.USUARIOS if u.id == usuario_id), None)
+    if usuario_id == usuario_logado().id:
+        return redirect(url_for("usuarios.perfil"))
+    usuario = usuario_service.buscar(usuario_id)
     if usuario is None:
         abort(404)
-    if usuario is mock.ANA:
-        return redirect(url_for("usuarios.perfil"))
     popup = "mensagem" if request.args.get("popup") == "mensagem" else None
     return render_template(
         "usuarios/perfil.html", usuario=usuario, meu=False, popup=popup,
-        popup_html=POPUPS.get(popup), afiliado=False, sugestoes=mock.USUARIOS,
-        para=usuario.email, assunto="", origem=usuario.id, texto="",
+        popup_html=POPUPS.get(popup), afiliado=usuario in usuario_logado().colaboradores,
+        sugestoes=_sugestoes(popup), para=usuario.email, assunto="", origem=usuario.id,
+        texto=session.pop("rascunho_mensagem", "") if popup else "",
     )
 
 
-# ===== Edição do perfil (provisório: só volta para a página) =====
+# ===== Edição do perfil =====
 
 @usuarios_bp.route("/perfil/trocar/<dado>", methods=["POST"])
+@login_obrigatorio
 def trocar_dado(dado):
-    return redirect(url_for("usuarios.perfil"))
+    if dado not in ("nome", "numero", "email"):
+        abort(404)
+    usuario = usuario_logado()
+    valor, confirmacao = campo("valor"), campo("confirmacao")
+
+    if dado == "numero":
+        valor, confirmacao = formatar_telefone(valor), formatar_telefone(confirmacao)
+        if valor is None:
+            return voltar_ao_perfil(dado, TELEFONE_INVALIDO)
+    elif dado == "email":
+        valor, confirmacao = valor.lower(), confirmacao.lower()
+
+    if not valor:
+        return voltar_ao_perfil(dado, "Preencha o campo.")
+    if valor != confirmacao:
+        return voltar_ao_perfil(dado, "Os campos não são iguais.")
+
+    if dado == "email":
+        if not email_valido(valor):
+            return voltar_ao_perfil(dado, "Informe um email válido, como nome@exemplo.com.")
+        outro = usuario_service.buscar_por_email(valor)
+        if outro and outro.id != usuario.id:
+            return voltar_ao_perfil(dado, "Esse email já está em uso.")
+
+    coluna = "telefone" if dado == "numero" else dado
+    usuario_service.atualizar(usuario, **{coluna: valor})
+    flash("Dados atualizados.")
+    return voltar_ao_perfil()
 
 
 @usuarios_bp.route("/perfil/descricao", methods=["POST"])
+@login_obrigatorio
 def descricao():
-    return redirect(url_for("usuarios.perfil"))
+    usuario_service.atualizar(usuario_logado(), descricao=campo("descricao") or None)
+    flash("Descrição atualizada.")
+    return voltar_ao_perfil()
 
 
 @usuarios_bp.route("/perfil/foto", methods=["POST"])
+@login_obrigatorio
 def foto():
-    return redirect(url_for("usuarios.perfil"))
+    nome_arquivo = salvar_imagem(request.files.get("foto"))
+    if nome_arquivo is None:
+        return voltar_ao_perfil("foto", "Envie uma imagem PNG, JPG, GIF ou WEBP.")
+    usuario_service.atualizar(usuario_logado(), foto=nome_arquivo)
+    flash("Foto atualizada.")
+    return voltar_ao_perfil()
 
 
 @usuarios_bp.route("/usuarios/<int:usuario_id>/afiliar", methods=["POST"])
+@login_obrigatorio
 def afiliar(usuario_id):
+    outro = usuario_service.buscar(usuario_id)
+    if outro is None or outro.id == usuario_logado().id:
+        abort(404)
+    usuario_service.alternar_colaborador(usuario_logado(), outro)
     return redirect(url_for("usuarios.ver", usuario_id=usuario_id))
