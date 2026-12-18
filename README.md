@@ -3,6 +3,11 @@
 Plataforma em Flask + SQLAlchemy, **sem JavaScript**: popups, avisos e validações
 são feitos pelo Python (e pelo CSS).
 
+# Integrantes
+- Pedro Henrique Medeiros dos Santos
+- João Victor Noberto Tomaz Santana
+- João Victor Rocha dos Santos
+
 ## Como rodar (Windows)
 
 ```
