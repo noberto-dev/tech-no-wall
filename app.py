@@ -1,6 +1,6 @@
 import secrets
 
-from flask import Flask, session, url_for
+from flask import Flask, abort, flash, redirect, request, session, url_for
 from markupsafe import Markup
 
 import models  # noqa: F401  (registra as tabelas)
@@ -31,6 +31,7 @@ def create_app():
     app = Flask(__name__)
     # Chave apenas para desenvolvimento. Trocar antes de publicar.
     app.secret_key = "dev-technowall"
+    app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024  # fotos de até 2 MB
 
     Base.metadata.create_all(engine)
     curso_service.garantir_cursos()
@@ -45,9 +46,23 @@ def create_app():
     app.jinja_env.globals["csrf_token"] = csrf_token
     app.jinja_env.globals["icone"] = icone
 
+    @app.before_request
+    def verificar_csrf():
+        if request.method == "POST":
+            token = session.get("csrf")
+            if not token or request.form.get("csrf") != token:
+                abort(400)
+
     @app.context_processor
     def estado_da_navegacao():
         return {"logado": usuario_logado() is not None}
+
+    @app.errorhandler(413)
+    def arquivo_grande(_erro):
+        flash("A imagem precisa ter no máximo 2 MB.")
+        if request.endpoint in ("projetos.novo", "projetos.editar"):
+            return redirect(request.path)
+        return redirect(url_for("usuarios.perfil"))
 
     @app.teardown_appcontext
     def fechar_sessao(_erro=None):
